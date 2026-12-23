@@ -27,3 +27,31 @@ For targeted CPU profiling on the synthetic large cases, run:
 ```powershell
 npm run benchmark:profile
 ```
+
+## JavaScript and WebAssembly comparison
+
+An experimental AssemblyScript port of the complete `qpgen2` routine was
+compared with the JavaScript solver on 2026-12-23 using Node.js 26.15.1 on
+Windows. Each synthetic comparison used 50 warmup runs and 50 measured runs.
+The table reports the median of eight repeated benchmark invocations. The
+end-to-end measurement includes copying the input and calling the solver.
+
+| Case | JS solve ms | JS end-to-end ms | Full Wasm solve ms | Full Wasm end-to-end ms |
+| --- | ---: | ---: | ---: | ---: |
+| synthetic-n25-q100 | 1.38 | 1.32 | 1.32 | 1.19 |
+| synthetic-n50-q200 | 6.75 | 6.56 | 6.98 | 6.86 |
+
+The full Wasm port matched the JavaScript solver across all eight bundled
+fixtures and both synthetic cases, including the factorized fixture. The
+measured performance was effectively comparable. Wasm was slightly faster on
+the smaller synthetic case and slightly slower on the larger one. Variation
+between runs was material, so these results do not establish a stable speedup.
+
+The flat `Float64Array` experiment stored matrices contiguously and exposed
+rows through compatibility proxies for the current nested-array solver API.
+Its median solve times were 8.80 ms and 60.77 ms on the two synthetic cases.
+Those measurements include proxy access overhead and do not represent a solver
+implemented with direct flat-array indexing.
+
+The Wasm prototype was removed after the comparison. The project remains on
+the JavaScript implementation.
